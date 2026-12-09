@@ -323,8 +323,55 @@
     .copy-row:nth-child(even) { background: rgba(255,255,255,0.09); }
     .copy-row:not(.dup):hover { background: rgba(var(--accent-rgb),0.2); }
   </style>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<style>
+#gtuLock{position:fixed;inset:0;z-index:2147483647;background:#1b1b1d;display:flex;align-items:center;justify-content:center;padding:20px;font-family:system-ui,Segoe UI,Arial,sans-serif}
+#gtuLock .gtuBox{width:100%;max-width:360px;background:#2a2a2d;border:1px solid #4a4a50;border-radius:18px;padding:26px;color:#ececec;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+#gtuLock h2{margin:0 0 16px;font-size:1.25rem;text-align:center;font-weight:600}
+#gtuLock input[type=email],#gtuLock input[type=password],#gtuLock input[type=text]{width:100%;box-sizing:border-box;margin-bottom:10px;padding:12px 14px;border-radius:12px;border:1px solid #55555c;background:#1f1f22;color:#f2f2f2;font-size:1rem;outline:none}
+#gtuLock input:focus{border-color:#a8a8b0}
+#gtuLock button{width:100%;padding:12px;border:0;border-radius:12px;background:#d9d9de;color:#1b1b1d;font-size:1rem;font-weight:700;cursor:pointer}
+#gtuLock button:hover{background:#ececf0}
+#gtuLock .gtuErr{color:#d9a0a0;font-size:.9rem;text-align:center;min-height:1.2em;margin-top:10px}
+#gtuLock label{display:block;text-align:center;font-size:.85rem;color:#a8a8b0;margin-bottom:12px;cursor:pointer}
+#gtuOut{position:fixed;left:8px;bottom:8px;z-index:2147483000;padding:4px 10px;border:0;border-radius:10px;background:rgba(0,0,0,.45);color:#ddd;font-size:.75rem;cursor:pointer;display:none}
+</style>
 </head>
 <body>
+<div id="gtuLock"><div class="gtuBox">
+<h2>Acceso privado</h2>
+<input type="email" id="gtuMail" placeholder="Correo" autocomplete="username">
+<input type="password" id="gtuPass" placeholder="Contrasena" autocomplete="current-password">
+<label><input type="checkbox" id="gtuShow" style="width:auto;margin:0 6px 0 0"> Mostrar contrasena</label>
+<button id="gtuGo">Entrar</button>
+<div class="gtuErr" id="gtuErr"></div>
+</div></div>
+<button id="gtuOut">Cerrar sesion</button>
+<script>
+(function(){
+  var lock=document.getElementById('gtuLock'), out=document.getElementById('gtuOut'), err=document.getElementById('gtuErr');
+  document.documentElement.style.overflow='hidden';
+  var auth=null;
+  try{
+    firebase.initializeApp({apiKey:"AIzaSyD_W3kDZX6ftraJOU2GqDCnuf2YUvbf1DQ",authDomain:"panel-profesores.firebaseapp.com",projectId:"panel-profesores",storageBucket:"panel-profesores.firebasestorage.app",messagingSenderId:"126190725643",appId:"1:126190725643:web:11e483f56221b8b4f5750e"});
+    auth=firebase.auth();
+  }catch(e){ err.textContent='No se pudo conectar con Firebase.'; }
+  function show(on){ lock.style.display=on?'flex':'none'; out.style.display=on?'none':'block'; document.documentElement.style.overflow=on?'hidden':''; }
+  if(auth){ auth.onAuthStateChanged(function(u){ show(!u); }); }
+  var msgs={'auth/invalid-credential':'Correo o contrasena incorrectos.','auth/wrong-password':'Correo o contrasena incorrectos.','auth/user-not-found':'Correo o contrasena incorrectos.','auth/invalid-email':'Escribe un correo valido.','auth/unauthorized-domain':'Este dominio no esta autorizado en Firebase.','auth/network-request-failed':'Sin conexion.','auth/invalid-api-key':'La clave de Firebase del archivo no es valida.','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'La clave de Firebase del archivo no es valida.','auth/operation-not-supported-in-this-environment':'Abre la pagina desde su enlace publicado (no como archivo).'};
+  function go(){
+    if(!auth) return; err.textContent='';
+    auth.signInWithEmailAndPassword(document.getElementById('gtuMail').value.trim(), document.getElementById('gtuPass').value)
+      .catch(function(e){ err.textContent=msgs[e.code]||('No se pudo iniciar sesion ('+(e.code||'error')+').'); });
+  }
+  document.getElementById('gtuGo').addEventListener('click',go);
+  document.getElementById('gtuPass').addEventListener('keydown',function(e){ if(e.key==='Enter') go(); });
+  document.getElementById('gtuShow').addEventListener('change',function(){ document.getElementById('gtuPass').type=this.checked?'text':'password'; });
+  out.addEventListener('click',function(){ if(auth) auth.signOut(); });
+})();
+</script>
+
 
   <!-- PANTALLA DE BLOQUEO POR VENCIMIENTO DE PERIODO -->
   <div id="lockScreenOverlay">
